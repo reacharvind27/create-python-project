@@ -13,14 +13,13 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 1. open the powershell prompt 
 2. run the below commands
 
-| Step | Action                                                    | Command / Details                                                                                                                                                                          |
-| ---- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1    | Create a new project directory                            | mkdir <project-name>                                                                                                                                                                       |
-| 2    | Navigate to the project folder                            | *(Assumes you cd into <project-name>)                                                                                                                                                      |
-| 3    | Initialize the project using uv                           | uv init                                                                                                                                                                                    |
-| 4    | Create project subfolders using the provided shell script | Refer to the shell script in the Appendix section                                                                                                                                          |
-| 5    | Create required project files                             | - New-Item -Path ".\\requirements.txt" -ItemType File- New-Item -Path ".\\versions.py" -ItemType File- New-Item -Path ".\\setup.py" -ItemType File- New-Item -Path ".\\test.py" -ItemType File |
-| 6    | Create an environment file                                | New-Item -Path ".\\.env" -ItemType File                                                                                                                                                    |
+| Step | Action| Command / Details|
+| :----: | :---- | :---- |
+| 1 | Create a new project directory                            | mkdir #project-name# |
+| 2 | Navigate to the project folder                            | *(Assumes you cd into <project-name>)                                                                     | 3    | Initialize the project using uv                           | uv init                                                                                                
+| 4    | Create project subfolders using the provided shell script | Refer to the shell script in the Appendix section                                                      
+| 5    | Create required project files                             | - New-Item -Path ".\\requirements.txt" -ItemType File- New-Item -Path ".\\versions.py" -ItemType File- New-Item -Path ".\\setup.py" -ItemType File- New-Item -Path ".\\test.py" -ItemType File 
+| 6    | Create an environment file                                | New-Item -Path ".\\.env" -ItemType File                                                                                                                                                    
    
 ## Create environment
 
@@ -58,25 +57,52 @@ foreach ($folder in $folders) {
 ```
 ### UV
 
+| Command            | Description                              |
+| ------------------ | ---------------------------------------- |
+| uv init            | Creates the pyproject.toml scaffold.     |
+| uv python pin 3.12 | Pins (locks) the project to Python 3.12. |
+
+Migration (From old Pip)
+
+| Command                          | Description                                                   |
+| -------------------------------- | ------------------------------------------------------------- |
+| uv pip freeze > requirements.txt | Captures the current environment state into requirements.txt. |
+| uv add -r requirements.txt       | Migrates the requirements into pyproject.toml.                |
+
+The "Sync" Magic
+| Command | Description                                                                                                                                                          |
+| :-------: | :------- |
+| uv sync | The key command. Reads pyproject.toml, generates uv.lock, and updates .venv to match perfectly. If any folders in .venv are deleted manually, uv sync restores them. |
+
+Common UV Commands
+
+| Command               | Description                                                                   |
+| --------------------- | ----------------------------------------------------------------------------- |
+| uv add <pkg>          | Adds a package to pyproject.toml and updates .venv immediately.               |
+| uv lock               | Updates the uv.lock file without modifying installed packages.                |
+| uv run <file.py>      | Runs a script using the project’s environment without activating it manually. |
+| uv venv --python 3.11 | Creates a virtual environment with Python 3.11 (downloads if missing).        |
+
+
+UV - Check Installation
 ```
 import shutil
 print(shutil.which("uv"))
 ```
 
-### UV - add Packages
-
+UV - Add Packages
 ```
 uv add <package_name>
 uv add -r requirements.txt
 ```
 
-### UV - install the package through the toml 
-
+UV - Install the Package via pyproject.toml
 ```
 uv pip install -e .
+
 ```
 
-### UV - install the package requirements.txt
+UV - Install from requirements.txt
 
 ```
 uv pip install -r requirements.txt
